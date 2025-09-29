@@ -1,0 +1,1206 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pterodactyl Panel - Control Panel</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #158cba;
+            --primary-dark: #1279a3;
+            --secondary: #1e2124;
+            --dark: #2d3035;
+            --darker: #23272a;
+            --light: #f8f9fa;
+            --gray: #72767d;
+            --success: #43b581;
+            --danger: #f04747;
+            --warning: #faa61a;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Whitney', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+        }
+        
+        body {
+            background-color: var(--darker);
+            color: var(--light);
+            min-height: 100vh;
+            display: flex;
+        }
+        
+        /* Sidebar */
+        .sidebar {
+            width: 250px;
+            background-color: var(--secondary);
+            height: 100vh;
+            position: fixed;
+            overflow-y: auto;
+            transition: all 0.3s;
+        }
+        
+        .sidebar-header {
+            padding: 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .logo {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--light);
+        }
+        
+        .logo i {
+            color: var(--primary);
+        }
+        
+        .sidebar-menu {
+            padding: 20px 0;
+        }
+        
+        .menu-item {
+            padding: 12px 20px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: var(--gray);
+            text-decoration: none;
+            transition: all 0.3s;
+            border-left: 3px solid transparent;
+        }
+        
+        .menu-item:hover, .menu-item.active {
+            background-color: rgba(255, 255, 255, 0.05);
+            color: var(--light);
+            border-left-color: var(--primary);
+        }
+        
+        .menu-item i {
+            width: 20px;
+            text-align: center;
+        }
+        
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            margin-left: 250px;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+        
+        /* Top Bar */
+        .top-bar {
+            background-color: var(--dark);
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .page-title {
+            font-size: 24px;
+            font-weight: 600;
+        }
+        
+        .user-menu {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .user-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background-color: var(--primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+        }
+        
+        /* Content Area */
+        .content {
+            padding: 30px;
+            flex: 1;
+        }
+        
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .stat-card {
+            background-color: var(--dark);
+            border-radius: 8px;
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .stat-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 8px;
+            background-color: rgba(21, 140, 186, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--primary);
+            font-size: 20px;
+        }
+        
+        .stat-info h3 {
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+        
+        .stat-info p {
+            color: var(--gray);
+            font-size: 14px;
+        }
+        
+        /* Servers Grid */
+        .servers-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .server-card {
+            background-color: var(--dark);
+            border-radius: 8px;
+            overflow: hidden;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        
+        .server-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+        }
+        
+        .server-header {
+            padding: 15px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .server-name {
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .server-status {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 12px;
+            padding: 4px 10px;
+            border-radius: 20px;
+        }
+        
+        .status-online {
+            background-color: rgba(67, 181, 129, 0.1);
+            color: var(--success);
+        }
+        
+        .status-offline {
+            background-color: rgba(240, 71, 71, 0.1);
+            color: var(--danger);
+        }
+        
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+        }
+        
+        .status-online .status-dot {
+            background-color: var(--success);
+        }
+        
+        .status-offline .status-dot {
+            background-color: var(--danger);
+        }
+        
+        .server-body {
+            padding: 15px;
+        }
+        
+        .server-info {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+        
+        .server-info span {
+            font-size: 12px;
+            color: var(--gray);
+        }
+        
+        .server-info strong {
+            color: var(--light);
+            font-size: 14px;
+        }
+        
+        .progress {
+            height: 6px;
+            background-color: rgba(255, 255, 255, 0.1);
+            border-radius: 3px;
+            margin: 10px 0;
+            overflow: hidden;
+        }
+        
+        .progress-bar {
+            height: 100%;
+            border-radius: 3px;
+        }
+        
+        .progress-ram {
+            background-color: var(--success);
+            width: 65%;
+        }
+        
+        .progress-cpu {
+            background-color: var(--primary);
+            width: 30%;
+        }
+        
+        .progress-disk {
+            background-color: var(--warning);
+            width: 45%;
+        }
+        
+        .server-actions {
+            display: flex;
+            gap: 5px;
+            margin-top: 15px;
+        }
+        
+        .btn {
+            padding: 8px 12px;
+            border-radius: 4px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: none;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 12px;
+        }
+        
+        .btn-primary {
+            background-color: var(--primary);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background-color: var(--primary-dark);
+        }
+        
+        .btn-outline {
+            background-color: transparent;
+            color: var(--gray);
+            border: 1px solid var(--gray);
+        }
+        
+        .btn-outline:hover {
+            color: var(--light);
+            border-color: var(--light);
+        }
+        
+        .btn-danger {
+            background-color: var(--danger);
+            color: white;
+        }
+        
+        .btn-danger:hover {
+            background-color: #d93c3c;
+        }
+        
+        /* Console */
+        .console-container {
+            background-color: var(--dark);
+            border-radius: 8px;
+            overflow: hidden;
+            margin-top: 30px;
+        }
+        
+        .console-header {
+            padding: 15px 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .console-title {
+            font-weight: 600;
+        }
+        
+        .console-body {
+            padding: 20px;
+            background-color: #1a1a1a;
+            font-family: 'Courier New', monospace;
+            color: #00ff00;
+            height: 300px;
+            overflow-y: auto;
+        }
+        
+        .console-input {
+            display: flex;
+            padding: 15px;
+            background-color: var(--dark);
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .console-input input {
+            flex: 1;
+            padding: 10px;
+            background-color: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 4px;
+            color: var(--light);
+        }
+        
+        .console-input button {
+            margin-left: 10px;
+        }
+        
+        /* File Manager */
+        .file-manager {
+            background-color: var(--dark);
+            border-radius: 8px;
+            overflow: hidden;
+            margin-top: 30px;
+        }
+        
+        .file-header {
+            padding: 15px 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .file-actions {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .file-list {
+            padding: 20px;
+        }
+        
+        .file-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px;
+            border-radius: 4px;
+            transition: background-color 0.3s;
+        }
+        
+        .file-item:hover {
+            background-color: rgba(255, 255, 255, 0.05);
+        }
+        
+        .file-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 4px;
+            background-color: rgba(21, 140, 186, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--primary);
+        }
+        
+        .file-info {
+            flex: 1;
+        }
+        
+        .file-name {
+            font-weight: 500;
+        }
+        
+        .file-details {
+            font-size: 12px;
+            color: var(--gray);
+        }
+        
+        .file-actions-small {
+            display: flex;
+            gap: 5px;
+        }
+        
+        /* Settings Page */
+        .settings-container {
+            background-color: var(--dark);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        
+        .settings-tabs {
+            display: flex;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .tab {
+            padding: 15px 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+            border-bottom: 2px solid transparent;
+        }
+        
+        .tab.active {
+            border-bottom-color: var(--primary);
+            color: var(--primary);
+        }
+        
+        .tab-content {
+            padding: 20px;
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+        
+        .form-control {
+            width: 100%;
+            padding: 10px 12px;
+            background-color: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 4px;
+            color: var(--light);
+        }
+        
+        .form-control:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+        
+        /* Login Page */
+        .login-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, var(--darker) 0%, var(--secondary) 100%);
+        }
+        
+        .login-box {
+            background-color: var(--dark);
+            border-radius: 8px;
+            padding: 40px;
+            width: 100%;
+            max-width: 400px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+        
+        .login-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .login-logo {
+            font-size: 32px;
+            font-weight: 700;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+        
+        .login-title {
+            font-size: 24px;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+        
+        .login-subtitle {
+            color: var(--gray);
+            font-size: 14px;
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 70px;
+            }
+            
+            .sidebar .menu-text {
+                display: none;
+            }
+            
+            .main-content {
+                margin-left: 70px;
+            }
+            
+            .stats-grid, .servers-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Login Page (Default) -->
+    <div class="login-container" id="loginPage">
+        <div class="login-box">
+            <div class="login-header">
+                <div class="login-logo">
+                    <i class="fas fa-dragon"></i>
+                    <span>Pterodactyl</span>
+                </div>
+                <div class="login-title">Panel Login</div>
+                <div class="login-subtitle">Masuk ke panel kontrol server Anda</div>
+            </div>
+            
+            <form id="loginForm">
+                <div class="form-group">
+                    <label class="form-label">Username atau Email</label>
+                    <input type="text" class="form-control" id="loginUsername" placeholder="lordhozoo">
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Password</label>
+                    <input type="password" class="form-control" id="loginPassword" placeholder="123">
+                </div>
+                
+                <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 10px;">
+                    <i class="fas fa-sign-in-alt"></i> Login
+                </button>
+            </form>
+            
+            <div style="text-align: center; margin-top: 20px; color: var(--gray); font-size: 14px;">
+                Belum punya akun? <a href="#" id="showRegister" style="color: var(--primary); text-decoration: none;">Daftar di sini</a>
+            </div>
+            
+            <div style="margin-top: 30px; padding: 15px; background-color: rgba(21, 140, 186, 0.1); border-radius: 4px;">
+                <div style="font-size: 14px; color: var(--primary); margin-bottom: 5px;">Akun Demo:</div>
+                <div style="font-size: 12px; color: var(--gray);">Username: lordhozoo</div>
+                <div style="font-size: 12px; color: var(--gray);">Password: 123</div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Register Page -->
+    <div class="login-container" id="registerPage" style="display: none;">
+        <div class="login-box">
+            <div class="login-header">
+                <div class="login-logo">
+                    <i class="fas fa-dragon"></i>
+                    <span>Pterodactyl</span>
+                </div>
+                <div class="login-title">Buat Akun Baru</div>
+                <div class="login-subtitle">Daftar untuk mengelola server Anda</div>
+            </div>
+            
+            <form id="registerForm">
+                <div class="form-group">
+                    <label class="form-label">Nama Lengkap</label>
+                    <input type="text" class="form-control" id="regFullname" placeholder="Masukkan nama lengkap">
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Email</label>
+                    <input type="email" class="form-control" id="regEmail" placeholder="hozoowarnet@gmail.com">
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Username</label>
+                    <input type="text" class="form-control" id="regUsername" placeholder="Buat username">
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Password</label>
+                    <input type="password" class="form-control" id="regPassword" placeholder="Buat password">
+                </div>
+                
+                <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 10px;">
+                    <i class="fas fa-user-plus"></i> Daftar
+                </button>
+            </form>
+            
+            <div style="text-align: center; margin-top: 20px; color: var(--gray); font-size: 14px;">
+                Sudah punya akun? <a href="#" id="showLogin" style="color: var(--primary); text-decoration: none;">Login di sini</a>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Main Panel (Hidden until login) -->
+    <div id="mainPanel" style="display: none;">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <i class="fas fa-dragon"></i>
+                    <span>Pterodactyl</span>
+                </div>
+            </div>
+            
+            <div class="sidebar-menu">
+                <a href="#" class="menu-item active" data-page="dashboard">
+                    <i class="fas fa-home"></i>
+                    <span class="menu-text">Dashboard</span>
+                </a>
+                <a href="#" class="menu-item" data-page="servers">
+                    <i class="fas fa-server"></i>
+                    <span class="menu-text">Servers</span>
+                </a>
+                <a href="#" class="menu-item" data-page="console">
+                    <i class="fas fa-terminal"></i>
+                    <span class="menu-text">Console</span>
+                </a>
+                <a href="#" class="menu-item" data-page="files">
+                    <i class="fas fa-folder"></i>
+                    <span class="menu-text">File Manager</span>
+                </a>
+                <a href="#" class="menu-item" data-page="settings">
+                    <i class="fas fa-cog"></i>
+                    <span class="menu-text">Settings</span>
+                </a>
+                <a href="#" class="menu-item" id="logoutBtn">
+                    <i class="fas fa-sign-out-alt"></i>
+                    <span class="menu-text">Logout</span>
+                </a>
+            </div>
+        </div>
+        
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Top Bar -->
+            <div class="top-bar">
+                <div class="page-title" id="pageTitle">Dashboard</div>
+                
+                <div class="user-menu">
+                    <div class="user-info">
+                        <div class="user-avatar">LH</div>
+                        <div>lordhozoo</div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Content Area -->
+            <div class="content">
+                <!-- Dashboard Page -->
+                <div class="page-content active" id="dashboardPage">
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-icon">
+                                <i class="fas fa-server"></i>
+                            </div>
+                            <div class="stat-info">
+                                <h3>3</h3>
+                                <p>Active Servers</p>
+                            </div>
+                        </div>
+                        
+                        <div class="stat-card">
+                            <div class="stat-icon">
+                                <i class="fas fa-memory"></i>
+                            </div>
+                            <div class="stat-info">
+                                <h3>9 GB</h3>
+                                <p>Total RAM</p>
+                            </div>
+                        </div>
+                        
+                        <div class="stat-card">
+                            <div class="stat-icon">
+                                <i class="fas fa-hdd"></i>
+                            </div>
+                            <div class="stat-info">
+                                <h3>124 GB</h3>
+                                <p>Storage Used</p>
+                            </div>
+                        </div>
+                        
+                        <div class="stat-card">
+                            <div class="stat-icon">
+                                <i class="fas fa-network-wired"></i>
+                            </div>
+                            <div class="stat-info">
+                                <h3>342 GB</h3>
+                                <p>Bandwidth</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="servers-grid">
+                        <!-- Server cards will be loaded here -->
+                    </div>
+                </div>
+                
+                <!-- Servers Page -->
+                <div class="page-content" id="serversPage">
+                    <h2 style="margin-bottom: 20px;">Your Servers</h2>
+                    <div class="servers-grid">
+                        <!-- Server cards will be loaded here -->
+                    </div>
+                </div>
+                
+                <!-- Console Page -->
+                <div class="page-content" id="consolePage">
+                    <h2 style="margin-bottom: 20px;">Server Console</h2>
+                    <div class="console-container">
+                        <div class="console-header">
+                            <div class="console-title">Minecraft Server Console</div>
+                            <div class="server-status status-online">
+                                <span class="status-dot"></span>
+                                Online
+                            </div>
+                        </div>
+                        <div class="console-body" id="consoleOutput">
+                            [INFO] Starting minecraft server version 1.19.2<br>
+                            [INFO] Loading properties<br>
+                            [INFO] Default game type: SURVIVAL<br>
+                            [INFO] Generating keypair<br>
+                            [INFO] Starting Minecraft server on *:25565<br>
+                            [INFO] Using epoll channel type<br>
+                            [INFO] Preparing level "world"<br>
+                            [INFO] Done (8.234s)! For help, type "help"<br>
+                            > 
+                        </div>
+                        <div class="console-input">
+                            <input type="text" id="consoleInput" placeholder="Type command here...">
+                            <button class="btn btn-primary" id="sendCommand">Send</button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- File Manager Page -->
+                <div class="page-content" id="filesPage">
+                    <h2 style="margin-bottom: 20px;">File Manager</h2>
+                    <div class="file-manager">
+                        <div class="file-header">
+                            <div class="file-title">/home/minecraft/</div>
+                            <div class="file-actions">
+                                <button class="btn btn-primary" id="uploadBtn">
+                                    <i class="fas fa-upload"></i> Upload
+                                </button>
+                                <button class="btn btn-outline" id="createFolderBtn">
+                                    <i class="fas fa-folder-plus"></i> New Folder
+                                </button>
+                            </div>
+                        </div>
+                        <div class="file-list" id="fileList">
+                            <!-- Files will be listed here -->
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Settings Page -->
+                <div class="page-content" id="settingsPage">
+                    <h2 style="margin-bottom: 20px;">Settings</h2>
+                    <div class="settings-container">
+                        <div class="settings-tabs">
+                            <div class="tab active" data-tab="account">Account</div>
+                            <div class="tab" data-tab="security">Security</div>
+                            <div class="tab" data-tab="notifications">Notifications</div>
+                        </div>
+                        
+                        <div class="tab-content active" id="accountTab">
+                            <h3 style="margin-bottom: 20px;">Account Settings</h3>
+                            <div class="form-group">
+                                <label class="form-label">Username</label>
+                                <input type="text" class="form-control" value="lordhozoo" readonly>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Email</label>
+                                <input type="email" class="form-control" value="hozoowarnet@gmail.com">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Full Name</label>
+                                <input type="text" class="form-control" value="Lord Hozoo">
+                            </div>
+                            <button class="btn btn-primary">Save Changes</button>
+                        </div>
+                        
+                        <div class="tab-content" id="securityTab">
+                            <h3 style="margin-bottom: 20px;">Security Settings</h3>
+                            <div class="form-group">
+                                <label class="form-label">Current Password</label>
+                                <input type="password" class="form-control">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">New Password</label>
+                                <input type="password" class="form-control">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Confirm New Password</label>
+                                <input type="password" class="form-control">
+                            </div>
+                            <button class="btn btn-primary">Change Password</button>
+                        </div>
+                        
+                        <div class="tab-content" id="notificationsTab">
+                            <h3 style="margin-bottom: 20px;">Notification Settings</h3>
+                            <div class="form-group">
+                                <label style="display: flex; align-items: center; gap: 10px;">
+                                    <input type="checkbox" checked> Email notifications
+                                </label>
+                            </div>
+                            <div class="form-group">
+                                <label style="display: flex; align-items: center; gap: 10px;">
+                                    <input type="checkbox" checked> Server status alerts
+                                </label>
+                            </div>
+                            <div class="form-group">
+                                <label style="display: flex; align-items: center; gap: 10px;">
+                                    <input type="checkbox"> Backup completion alerts
+                                </label>
+                            </div>
+                            <button class="btn btn-primary">Save Preferences</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Server Data
+        const servers = [
+            {
+                id: 1,
+                name: "Minecraft Survival",
+                status: "online",
+                address: "mc.hozoowarnet.com:25565",
+                ram: { used: 4, total: 6 },
+                cpu: 24,
+                disk: { used: 45, total: 100 },
+                uptime: "12 days"
+            },
+            {
+                id: 2,
+                name: "Web Server",
+                status: "online",
+                address: "web.hozoowarnet.com",
+                ram: { used: 1, total: 2 },
+                cpu: 8,
+                disk: { used: 15, total: 50 },
+                uptime: "5 days"
+            },
+            {
+                id: 3,
+                name: "Database Server",
+                status: "offline",
+                address: "db.hozoowarnet.com",
+                ram: { used: 0, total: 1 },
+                cpu: 0,
+                disk: { used: 8, total: 20 },
+                uptime: "0 days"
+            }
+        ];
+
+        // File Data
+        const files = [
+            { name: "server.properties", type: "file", size: "2.4 KB", modified: "2023-10-15" },
+            { name: "world", type: "folder", size: "1.2 GB", modified: "2023-10-14" },
+            { name: "plugins", type: "folder", size: "45.2 MB", modified: "2023-10-13" },
+            { name: "logs", type: "folder", size: "12.8 MB", modified: "2023-10-15" },
+            { name: "banned-players.json", type: "file", size: "1.1 KB", modified: "2023-10-10" }
+        ];
+
+        // Login Functionality
+        document.getElementById('loginForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const username = document.getElementById('loginUsername').value;
+            const password = document.getElementById('loginPassword').value;
+            
+            if (username === 'lordhozoo' && password === '123') {
+                document.getElementById('loginPage').style.display = 'none';
+                document.getElementById('mainPanel').style.display = 'flex';
+                loadServers();
+                loadFiles();
+            } else {
+                alert('Login gagal! Gunakan: lordhozoo / 123');
+            }
+        });
+
+        // Register Functionality
+        document.getElementById('registerForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const fullname = document.getElementById('regFullname').value;
+            const email = document.getElementById('regEmail').value;
+            const username = document.getElementById('regUsername').value;
+            
+            if (fullname && email && username) {
+                alert(`Pendaftaran berhasil! Data akan dikirim ke hozoowarnet@gmail.com untuk aktivasi.`);
+                document.getElementById('registerPage').style.display = 'none';
+                document.getElementById('loginPage').style.display = 'flex';
+                document.getElementById('registerForm').reset();
+            } else {
+                alert('Harap isi semua field dengan benar!');
+            }
+        });
+
+        // Toggle between login and register
+        document.getElementById('showRegister').addEventListener('click', function(e) {
+            e.preventDefault();
+            document.getElementById('loginPage').style.display = 'none';
+            document.getElementById('registerPage').style.display = 'flex';
+        });
+
+        document.getElementById('showLogin').addEventListener('click', function(e) {
+            e.preventDefault();
+            document.getElementById('registerPage').style.display = 'none';
+            document.getElementById('loginPage').style.display = 'flex';
+        });
+
+        // Navigation
+        document.querySelectorAll('.menu-item').forEach(item => {
+            if (item.id !== 'logoutBtn') {
+                item.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const page = this.getAttribute('data-page');
+                    
+                    // Update active menu item
+                    document.querySelectorAll('.menu-item').forEach(i => i.classList.remove('active'));
+                    this.classList.add('active');
+                    
+                    // Show selected page
+                    document.querySelectorAll('.page-content').forEach(p => p.classList.remove('active'));
+                    document.getElementById(page + 'Page').classList.add('active');
+                    
+                    // Update page title
+                    document.getElementById('pageTitle').textContent = 
+                        page.charAt(0).toUpperCase() + page.slice(1);
+                });
+            }
+        });
+
+        // Logout
+        document.getElementById('logoutBtn').addEventListener('click', function(e) {
+            e.preventDefault();
+            document.getElementById('mainPanel').style.display = 'none';
+            document.getElementById('loginPage').style.display = 'flex';
+        });
+
+        // Load servers into the grid
+        function loadServers() {
+            const serversGrid = document.querySelectorAll('.servers-grid');
+            
+            serversGrid.forEach(grid => {
+                grid.innerHTML = '';
+                
+                servers.forEach(server => {
+                    const ramPercent = (server.ram.used / server.ram.total) * 100;
+                    const diskPercent = (server.disk.used / server.disk.total) * 100;
+                    
+                    const serverCard = document.createElement('div');
+                    serverCard.className = 'server-card';
+                    serverCard.innerHTML = `
+                        <div class="server-header">
+                            <div class="server-name">
+                                <i class="fas fa-server"></i>
+                                ${server.name}
+                            </div>
+                            <div class="server-status status-${server.status}">
+                                <span class="status-dot"></span>
+                                ${server.status === 'online' ? 'Online' : 'Offline'}
+                            </div>
+                        </div>
+                        <div class="server-body">
+                            <div class="server-info">
+                                <span>Address:</span>
+                                <strong>${server.address}</strong>
+                            </div>
+                            <div class="server-info">
+                                <span>RAM: ${server.ram.used} GB / ${server.ram.total} GB</span>
+                                <strong>${Math.round(ramPercent)}%</strong>
+                            </div>
+                            <div class="progress">
+                                <div class="progress-bar progress-ram" style="width: ${ramPercent}%"></div>
+                            </div>
+                            <div class="server-info">
+                                <span>CPU:</span>
+                                <strong>${server.cpu}%</strong>
+                            </div>
+                            <div class="progress">
+                                <div class="progress-bar progress-cpu" style="width: ${server.cpu}%"></div>
+                            </div>
+                            <div class="server-info">
+                                <span>Disk: ${server.disk.used} GB / ${server.disk.total} GB</span>
+                                <strong>${Math.round(diskPercent)}%</strong>
+                            </div>
+                            <div class="progress">
+                                <div class="progress-bar progress-disk" style="width: ${diskPercent}%"></div>
+                            </div>
+                            <div class="server-info">
+                                <span>Uptime:</span>
+                                <strong>${server.uptime}</strong>
+                            </div>
+                            <div class="server-actions">
+                                <button class="btn btn-primary" data-server="${server.id}" data-action="start">
+                                    <i class="fas fa-play"></i> Start
+                                </button>
+                                <button class="btn btn-outline" data-server="${server.id}" data-action="restart">
+                                    <i class="fas fa-redo"></i> Restart
+                                </button>
+                                <button class="btn btn-danger" data-server="${server.id}" data-action="stop">
+                                    <i class="fas fa-stop"></i> Stop
+                                </button>
+                                <button class="btn btn-outline" data-server="${server.id}" data-action="console">
+                                    <i class="fas fa-terminal"></i> Console
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                    
+                    grid.appendChild(serverCard);
+                });
+            });
+            
+            // Add event listeners to server action buttons
+            document.querySelectorAll('.server-actions button').forEach(button => {
+                button.addEventListener('click', function() {
+                    const serverId = this.getAttribute('data-server');
+                    const action = this.getAttribute('data-action');
+                    const server = servers.find(s => s.id == serverId);
+                    
+                    if (action === 'console') {
+                        // Switch to console page
+                        document.querySelectorAll('.menu-item').forEach(i => i.classList.remove('active'));
+                        document.querySelector('[data-page="console"]').classList.add('active');
+                        document.querySelectorAll('.page-content').forEach(p => p.classList.remove('active'));
+                        document.getElementById('consolePage').classList.add('active');
+                        document.getElementById('pageTitle').textContent = 'Console';
+                    } else {
+                        alert(`${action.charAt(0).toUpperCase() + action.slice(1)} action sent to ${server.name}`);
+                    }
+                });
+            });
+        }
+
+        // Load files into file manager
+        function loadFiles() {
+            const fileList = document.getElementById('fileList');
+            fileList.innerHTML = '';
+            
+            files.forEach(file => {
+                const fileItem = document.createElement('div');
+                fileItem.className = 'file-item';
+                
+                const icon = file.type === 'folder' ? 'fa-folder' : 'fa-file';
+                
+                fileItem.innerHTML = `
+                    <div class="file-icon">
+                        <i class="fas ${icon}"></i>
+                    </div>
+                    <div class="file-info">
+                        <div class="file-name">${file.name}</div>
+                        <div class="file-details">${file.size} • Modified: ${file.modified}</div>
+                    </div>
+                    <div class="file-actions-small">
+                        <button class="btn btn-outline" data-file="${file.name}">
+                            <i class="fas fa-download"></i>
+                        </button>
+                        <button class="btn btn-outline" data-file="${file.name}">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                `;
+                
+                fileList.appendChild(fileItem);
+            });
+        }
+
+        // Console functionality
+        document.getElementById('sendCommand').addEventListener('click', function() {
+            const input = document.getElementById('consoleInput');
+            const command = input.value.trim();
+            
+            if (command) {
+                const output = document.getElementById('consoleOutput');
+                output.innerHTML += `<br>> ${command}`;
+                
+                // Simulate command response
+                if (command === 'help') {
+                    output.innerHTML += `<br>[INFO] Available commands: help, stop, restart, list`;
+                } else if (command === 'stop') {
+                    output.innerHTML += `<br>[INFO] Stopping the server...`;
+                } else {
+                    output.innerHTML += `<br>[INFO] Unknown command. Type 'help' for help.`;
+                }
+                
+                output.innerHTML += `<br>> `;
+                output.scrollTop = output.scrollHeight;
+                input.value = '';
+            }
+        });
+
+        // Settings tabs
+        document.querySelectorAll('.tab').forEach(tab => {
+            tab.addEventListener('click', function() {
+                const tabId = this.getAttribute('data-tab');
+                
+                document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+                this.classList.add('active');
+                
+                document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+                document.getElementById(tabId + 'Tab').classList.add('active');
+            });
+        });
+
+        // File upload simulation
+        document.getElementById('uploadBtn').addEventListener('click', function() {
+            alert('Upload dialog would open here in a real implementation');
+        });
+
+        // Create folder simulation
+        document.getElementById('createFolderBtn').addEventListener('click', function() {
+            const folderName = prompt('Enter folder name:');
+            if (folderName) {
+                files.unshift({
+                    name: folderName,
+                    type: 'folder',
+                    size: '0 B',
+                    modified: new Date().toISOString().split('T')[0]
+                });
+                loadFiles();
+            }
+        });
+    </script>
+</body>
+</html>
